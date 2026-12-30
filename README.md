@@ -1,56 +1,42 @@
-# lunaric.dev
+# Dejan Schult — Lunaric
 
-My personal security/dev blog — hand-written in **Rust**, compiled to **WebAssembly**, and served from **Cloudflare's edge** as a Worker.
+A bilingual cybersecurity portfolio built with Astro and TypeScript. English lives at `/` and German at `/de/`. The site ships as static files on Cloudflare Workers. The active build uses no Rust, database, external fonts or CMS.
 
-Live: <https://lunaric.dev>
+## Run locally
 
-## Stack
+Use Node 24 (see `.nvmrc`). Run `npm ci`, then `npm run dev` for the Astro development server. To exercise the static output with the same routing and headers used at deployment, run the following from the project root.
 
-- **Rust → WASM** via [`workers-rs`](https://github.com/cloudflare/workers-rs) (`worker` crate)
-- **Cloudflare Workers** (static assets + SSR as one unit)
-- **comrak** for Markdown → HTML
-- Server-rendered HTML, minimal vanilla JS (interactive terminal + Berlin clock)
-
-## Layout
-
-```
-src/lib.rs          Worker: routing, SSR pages, blog, RSS, /api
-build.rs            embeds posts/*.md at compile time
-posts/*.md          blog posts (frontmatter: title, date, tags, description)
-assets/             static files (styles.css, term.js) served from the edge
-wrangler.toml       Cloudflare config (custom domain + Rust build)
-.cargo/config.toml  wasm target flags
+```sh
+npm run check
+npm run build
+npx playwright install chromium --only-shell
+npm test
+npm run deploy:check
+npm run preview
 ```
 
-## Develop
+Open [the local Worker](http://127.0.0.1:8787). Stop and restart that command after rebuilding `dist/`. The tests start their own fresh local Worker on port 8799. They cover keyboard navigation, the language switch, alternate routes, contact links, localised 404s, common screen widths and automated accessibility checks.
 
-```bash
-npx wrangler dev        # local server on http://127.0.0.1:8787
-```
+## Edit content
 
-## Write a post
+Use a branch such as `preview/cjca-update` and edit the Markdown in `src/content/`. Use the same identifier for an entry in both languages.
 
-Drop a Markdown file in `posts/` with frontmatter:
+- **Profile and contact** — edit `profile/en.md` and `profile/de.md` for the introduction, timeline and biography. `person.md` is the single source for the public email address, links and dated platform statistics.
+- **Credentials** — copy a file in `credentials/`. Keep its issuer and name as printed. A credential in progress uses `status: studying`. When awarded, change it to `earned` and add a quoted ISO date and an HTTPS verification link. Both languages then show it under earned credentials. The counts are automatic.
+- **Stories** — copy a folder in `stories/`. In `record.md`, set the category, subject, date, translated slugs, source and status. Edit the titles, summaries and body paragraphs in `en.md` and `de.md`. A package illustration is optional. Only one story per category may be featured. The first two heading-and-paragraph pairs appear side by side on wide screens.
+- **Navigation and page copy** — use `src/portfolio.ts` for route names and shared interface labels. The six page layouts live in `src/components/`.
 
-```markdown
----
-title: My post
-date: 2026-06-18
-tags: [rust, cloudflare]
-description: One-line summary.
----
+Use public material only. Review profile dates, statuses, source links and publication permissions before sharing. The site opens the visitor’s mail client for a CV request. It stores no CV, phone number, private report, dashboard screenshot or form submission.
 
-Body in Markdown.
-```
+## Review and release
 
-The build script auto-discovers it — no code changes needed.
+1. Open a pull request from a trusted `preview/<name>` branch. Use lowercase letters, digits and hyphens for the name. The push workflow verifies the site and publishes a [Workers Preview](https://developers.cloudflare.com/workers/previews/) under the same name. The link in the Actions summary is public. The preview has no production database binding. Pull request checks run without Cloudflare credentials.
+2. Follow the preview link. Review both languages on desktop and phone, including the portrait, project and research pages, verification links and CV request. Keep the existing site live through review.
+3. After approval, merge to `main`. Its workflow builds and tests the merged revision before releasing to the `lunaric-dev` Worker on [lunaric.dev](https://lunaric.dev/) and [www.lunaric.dev](https://www.lunaric.dev/). Check both domains, alternate routes and 404s. The workflow never deletes the old D1 database.
+4. For a bad release, use the Worker’s [version history](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) to restore the prior working version and correct the branch before the next release.
 
-## Deploy
+The existing repository uses Wrangler. GitHub Actions uses `CLOUDFLARE_API_TOKEN` and can use `CLOUDFLARE_ACCOUNT_ID` for explicit account selection. Keep credentials in GitHub Actions secrets. For local publishing, authenticated maintainers can run `npm run preview:branch -- --name <name> --ignore-base-config` after building. The command creates a public preview.
 
-```bash
-export CLOUDFLARE_API_TOKEN="$(cat ~/.cloudflare_token)"
-npx wrangler deploy
-```
+## Assets
 
-> Build note: compiled with `worker-build --release --no-panic-recovery` to work
-> around a wasm-bindgen externref issue under Rust ≥ 1.82.
+The portrait is Lunaric’s existing profile artwork. The mark echoes its crossed lines. The PatchMon illustration is an original SVG. Inter and Tinos are bundled locally. Their licenses are in `public/font-licenses.txt`.

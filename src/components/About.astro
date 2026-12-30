@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import { labels, routes, type View } from '../portfolio';
+import Arrow from './Arrow.astro';
+type Props = View;
+const { lang, profile } = Astro.props;
+const { Content } = await render(profile);
+const de = lang === 'de';
+---
+<div class="inside split biography">
+  <section>
+    <h1>{labels[lang].about}</h1>
+    <p class="lead">{profile.data.lead}</p>
+    <div class="prose"><Content/><p>{profile.data.languages}</p></div>
+    <div class="actions"><a class="action" href={routes.contact[lang]}>{de ? 'Kontakt aufnehmen' : 'Get in touch'} <Arrow/></a></div>
+  </section>
+  <section class="timeline">
+    <h2>{de ? 'Mein Werdegang' : 'Experience & education'}</h2>
+    <ol>
+      {profile.data.timeline.map(event => (
+        <li>
+          <span class="muted">{event.when}</span>
+          <h3>{event.title}</h3>
+          <p>{event.summary}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+</div>

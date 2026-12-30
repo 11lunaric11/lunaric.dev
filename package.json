@@ -1,0 +1,32 @@
+{
+  "name": "lunaric-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/verify.mjs",
+    "check": "astro check",
+    "preview": "wrangler dev --local",
+    "test": "playwright test",
+    "preview:branch": "wrangler preview",
+    "deploy:check": "wrangler deploy --dry-run"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource/tinos": "6.0.1",
+    "astro": "7.5.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "cheerio": "1.2.0",
+    "typescript": "5.9.3",
+    "wrangler": "4.177.0"
+  }
+}

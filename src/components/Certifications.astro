@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import { labels, dateLabel, type Language } from '../portfolio';
+import Arrow from './Arrow.astro';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const t = labels[lang];
+const credentials = (await getCollection('credentials')).map(entry => entry.data);
+const earned = credentials.filter(c => c.status === 'earned').sort((a, b) => b.date.localeCompare(a.date));
+const studying = credentials.filter(c => c.status === 'studying').sort((a, b) => a.code.localeCompare(b.code));
+---
+<div class="inside credentials">
+  <h1>{t.certifications}</h1>
+  <section>
+    <h2>{t.earned} <span>({earned.length})</span></h2>
+    <ul>
+      {earned.map(c => (
+        <li>
+          <a class="credential" href={c.verify}>
+            <strong>{c.code}</strong>
+            <div>
+              <span>{c.name}</span>
+              <small>{c.issuer} {c.number && <span class="number">{c.number}</span>}</small>
+            </div>
+            <time datetime={c.date}>{dateLabel(c.date, lang)}</time>
+            <Arrow/>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  {studying.length > 0 && (
+    <section>
+      <h2>{t.studies} <span>({studying.length})</span></h2>
+      <ul>
+        {studying.map(c => (
+          <li class="credential">
+            <strong>{c.code}</strong>
+            <div><span>{c.name}</span><small>{c.issuer}</small></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</div>

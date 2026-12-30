@@ -1,0 +1,29 @@
+---
+import Arrow from './Arrow.astro';
+import { labels, summary, type View } from '../portfolio';
+type Props = View;
+const { lang, person, stories, profile } = Astro.props;
+const t = labels[lang];
+const selected = stories.filter(s => s.featured).sort((a, b) => b.category.localeCompare(a.category));
+---
+<div class="opening">
+  <div class="portrait" aria-hidden="true">
+    <img src="/lunaric.jpg" width="613" height="613" alt="" fetchpriority="high" />
+  </div>
+  <section class="intro">
+    <h1>{person.name}</h1>
+    <p>{profile.data.intro}</p>
+    <div class="actions">
+      <a class="action" href={'mailto:' + person.email}>{t.email} <Arrow/></a>
+      <a class="action" href={person.linkedin}>LinkedIn <Arrow/></a>
+    </div>
+  </section>
+  <section class="features" aria-label={lang === 'en' ? 'Selected work' : 'Ausgewählte Arbeiten'}>
+    {selected.map(entry => (
+      <a href={entry.links[lang]}>
+        <span class="muted">{summary(entry, lang)}</span>
+        <span class="feature-title">{entry.copy[lang].data.short} <Arrow/></span>
+      </a>
+    ))}
+  </section>
+</div>

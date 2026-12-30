@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 435">
+<defs>
+<pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+<circle cx="2" cy="2" r=".7" fill="#aaaaaa" opacity=".66"/>
+</pattern>
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+<path d="M-1 6L6 -1M5 6L7 4M0 1L1 0" fill="none" stroke="#c2c2bf" stroke-width="1"/>
+</pattern>
+</defs>
+<path d="M32 358L195 429L441 304L281 246Z" fill="url(#dots)"/>
+<g stroke="#ccc" stroke-width="1.7" fill="#0b0b0b" stroke-linejoin="round">
+<path d="M62 248L204 315L374 230V282L204 370L62 300Z" fill="#151515"/>
+<path d="M62 248L204 315L374 230V282L204 370L62 300Z" fill="url(#hatch)"/>
+<path d="M62 248L204 315V370L62 300Z"/>
+<path d="M62 248L225 164L374 230L204 315Z"/>
+<path d="M61 220L201 284L372 201L227 138Z" fill="#e6e5e3"/>
+<path d="M61 220L201 284L372 201L227 138Z" fill="url(#dots)"/>
+<path d="M62 182L202 248L371 165L224 100Z" />
+<path d="M62 182L202 248V266L62 200Z" fill="url(#hatch)"/>
+<path d="M202 248L371 165V183L202 266Z" fill="#252525"/>
+<g stroke-width="1.2" stroke-dasharray="4 5">
+<path d="M62 101V243M204 169V316M374 84V226M225 15V164M62 299L24 317M374 282L405 295M204 371V411" fill="none"/>
+</g>
+<path d="M62 101L204 169L374 84V115L204 201L62 132Z" fill="#494948"/>
+<path d="M62 101L204 169L374 84L225 15Z"/>
+<path d="M62 101L204 169V201L62 132Z" fill="url(#hatch)"/>
+<path d="M125 131L289 44L323 60L159 148V177L125 161Z" fill="#e6e5e3"/>
+<path d="M84 278L139 304M84 284L108 296M84 291L122 309" stroke-width="2.8"/>
+<circle cx="225" cy="174" r="1.5" stroke="none" fill="#000"/>
+<circle cx="231" cy="171" r="1.5" stroke="none" fill="#000"/>
+<circle cx="237" cy="168" r="1.5" stroke="none" fill="#000"/>
+<circle cx="243" cy="165" r="1.5" stroke="none" fill="#000"/>
+<circle cx="249" cy="162" r="1.5" stroke="none" fill="#000"/>
+<circle cx="255" cy="159" r="1.5" stroke="none" fill="#000"/>
+<circle cx="261" cy="156" r="1.5" stroke="none" fill="#000"/>
+<circle cx="267" cy="153" r="1.5" stroke="none" fill="#000"/>
+<circle cx="273" cy="150" r="1.5" stroke="none" fill="#000"/>
+<path d="M255 212C317 189 406 175 401 121M392 130L401 120L408 132" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
+<g stroke-width="1.2">
+<path d="M33 95h15m-7.5 -7.5v15M375 308h15m-7.5 -7.5v15M28 247h15m-7.5 -7.5v15"/>
+</g>
+</g>
+</svg>

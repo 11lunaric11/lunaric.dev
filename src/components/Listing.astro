@@ -1,0 +1,56 @@
+---
+import { dateLabel, summary, type View } from '../portfolio';
+import Arrow from './Arrow.astro';
+type Props = View;
+const { page, lang, stories, person } = Astro.props;
+const de = lang === 'de';
+const research = page === 'research';
+const stats = person.research;
+const items = stories.filter(s => s.category === page);
+const heading = research ? (de ? 'Sicherheitsforschung' : 'Security research') : (de ? 'Projekte' : 'Projects');
+---
+<div class="inside listing">
+  <h1>{heading}</h1>
+  <div class="split">
+    <section aria-label={de ? 'Auswahl' : 'Selected work'}>
+      {items.map(story => (
+        <a class="story-row" href={story.links[lang]}>
+          <span class="muted">{summary(story, lang)}</span>
+          <h2>{story.copy[lang].data.title}<Arrow/></h2>
+          <p>{story.copy[lang].data.lead}</p>
+        </a>
+      ))}
+      {!research && (
+        <a class="story-row" href={person.securityChecker}>
+          <span class="muted">{de ? 'Eigenes Projekt · Go' : 'Independent project · Go'}</span>
+          <h2>SecurityChecker <Arrow/></h2>
+          <p>{de ? 'Für dieses Projekt habe ich eine Kommandozeile und eine Weboberfläche in einem einzigen Go-Programm kombiniert.' : 'I built a command-line interface and a web interface into a single Go executable.'}</p>
+        </a>
+      )}
+    </section>
+    {research ? (
+      <section class="profiles">
+        <h2>{de ? 'Öffentliche Profile' : 'Public profiles'}</h2>
+        <p>{de ? 'Stand' : 'As of'} <time datetime={stats.updated}>{dateLabel(stats.updated, lang)}</time></p>
+        <a href={person.yeswehack} class="profile-link">
+          <span>YesWeHack <Arrow/></span>
+          <small>{stats.reports} {de ? 'Meldungen' : 'reports'} · {stats.points} {de ? 'Punkte' : 'points'}</small>
+        </a>
+        <a href={person.hackerone} class="profile-link">
+          <span>HackerOne <Arrow/></span>
+          <small>{stats.vulnerabilities} {de ? 'Schwachstellen' : 'vulnerabilities found'} · {stats.thanks} {de ? 'Danksagungen' : 'thanks received'}</small>
+        </a>
+        <a href={stats.dojo} class="profile-link">
+          <span>YesWeHack Dojo <Arrow/></span>
+          <small>Level {stats.dojoLevel} · {de ? 'Übungsaufgaben' : 'Training challenges'}</small>
+        </a>
+      </section>
+    ) : (
+      <section class="profiles">
+        <h2>{de ? 'Auf GitHub' : 'On GitHub'}</h2>
+        <p>{de ? 'Weitere Projekte und Beiträge veröffentliche ich unter dem Namen 11lunaric11.' : 'I publish my projects and contributions under the name 11lunaric11.'}</p>
+        <a class="action" href={person.github}>{de ? 'Alle Repositories' : 'Browse repositories'} <Arrow/></a>
+      </section>
+    )}
+  </div>
+</div>

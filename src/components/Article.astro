@@ -1,0 +1,44 @@
+---
+import { render } from 'astro:content';
+import { dateLabel, labels, routes, type Story, type Language } from '../portfolio';
+import Arrow from './Arrow.astro';
+interface Props { lang: Language; story: Story; }
+const { story, lang } = Astro.props;
+const t = labels[lang];
+const copy = story.copy[lang];
+const { Content } = await render(copy);
+const de = lang === 'de';
+const project = story.category === 'projects';
+const money = new Intl.NumberFormat(de ? 'de-DE' : 'en-IE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+---
+<article class:list={['inside', 'article', { illustrated: !!story.figure }]}>
+  <div class="article-text">
+    <nav class="crumb" aria-label={de ? 'Seitenpfad' : 'Breadcrumb'}>
+      <a href={routes[story.category][lang]}>{t[story.category]}</a>
+      <span>/</span>
+      {story.subject}
+    </nav>
+    <h1>{copy.data.title}</h1>
+    <p class="lead">{copy.data.lead}</p>
+    <div class="actions">
+      <a href={story.source} class="action">{story.sourceLabel[lang]} <Arrow/></a>
+      <span class="muted">{t.status[story.status]}</span>
+    </div>
+    {!project && (
+      <dl class="facts">
+        <div><dt>{de ? 'Datum' : 'Date'}</dt><dd><time datetime={story.date}>{dateLabel(story.date, lang)}</time></dd></div>
+        {story.severity && <div><dt>{de ? 'Einstufung' : 'Rating'}</dt><dd>{story.severity[lang]}</dd></div>}
+        {story.rewardEUR && <div><dt>{de ? 'Prämie' : 'Bounty'}</dt><dd>{money.format(story.rewardEUR)}</dd></div>}
+      </dl>
+    )}
+    <div class="story-copy">
+      <Content/>
+    </div>
+  </div>
+  {story.figure === 'package' && (
+    <figure>
+      <img src="/package.svg" alt="" width="450" height="435"/>
+      <figcaption>{copy.data.caption}</figcaption>
+    </figure>
+  )}
+</article>

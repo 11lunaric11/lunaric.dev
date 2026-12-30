@@ -1,0 +1,57 @@
+---
+import { getEntry } from 'astro:content';
+import { getPerson, labels, languages, pages, readStories, routes, type View } from '../portfolio';
+import Shell from '../components/Shell.astro';
+import Home from '../components/Home.astro';
+import Article from '../components/Article.astro';
+import About from '../components/About.astro';
+import Listing from '../components/Listing.astro';
+import Certifications from '../components/Certifications.astro';
+import Contact from '../components/Contact.astro';
+
+export async function getStaticPaths() {
+  const [person, stories] = await Promise.all([getPerson(), readStories()]);
+  const entries = [];
+  const paths = new Set<string>();
+  for (const lang of languages) {
+    const profile = await getEntry('profile', lang);
+    if (!profile || !profile.body?.trim()) throw Error('Missing profile for ' + lang);
+    const shared = { lang, profile, person, stories };
+    const register = (url: string, props: View) => {
+      if (paths.has(url) || !/^\/(?:[a-z0-9-]+\/)*$/.test(url)) throw Error('Invalid or duplicate URL ' + url);
+      paths.add(url);
+      return { params: { path: url.slice(1, -1) || undefined }, props };
+    };
+    for (const page of pages) entries.push(register(routes[page][lang], { ...shared, page }));
+    for (const story of stories) {
+      entries.push(register(story.links[lang], { ...shared, page: story.category, story }));
+    }
+  }
+  return entries;
+}
+
+type Props = View;
+const { lang, page, person, profile, story } = Astro.props;
+const de = lang === 'de';
+const descriptions = {
+  home: profile.data.intro,
+  about: profile.data.lead,
+  projects: de ? 'Meine Open-Source-Projekte und Beiträge zu PatchMon.' : 'Selected open source work, including my contribution to PatchMon.',
+  research: de ? 'Meine Sicherheitsforschung auf YesWeHack und HackerOne.' : 'Selected security research and disclosures through YesWeHack and HackerOne.',
+  certifications: de ? 'Zertifikate und Weiterbildung bei Hack The Box und TryHackMe.' : 'My certifications and current studies with Hack The Box and TryHackMe.',
+  contact: de ? 'Dejan Schult kontaktieren oder den Lebenslauf anfragen.' : 'Contact Dejan Schult by email or LinkedIn and request a CV.',
+};
+const title = story?.copy[lang].data.title ?? (page === 'home' ? (de ? 'IT-Sicherheit' : 'Cybersecurity') : labels[lang][page]);
+const description = story?.copy[lang].data.lead ?? descriptions[page];
+---
+<Shell {lang} {person} {title} {description} {page} links={story?.links ?? routes[page]}>
+  {story ? <Article {lang} {story}/> : (
+    <>
+      {page === 'home' && <Home {...Astro.props}/>}
+      {page === 'about' && <About {...Astro.props}/>}
+      {(page === 'research' || page === 'projects') && <Listing {...Astro.props}/>}
+      {page === 'certifications' && <Certifications {lang}/>}
+      {page === 'contact' && <Contact {lang} {person}/>}
+    </>
+  )}
+</Shell>

@@ -1,0 +1,27 @@
+---
+import { labels, type Language, type Person } from '../portfolio';
+import Arrow from './Arrow.astro';
+interface Props { lang: Language; person: Person }
+const { lang, person } = Astro.props;
+const de = lang === 'de';
+const email = 'mailto:' + person.email;
+const subject = de ? 'Lebenslauf anfragen – Dejan Schult' : 'CV request – Dejan Schult';
+---
+<section class="inside contact">
+  <h1>{labels[lang].contact}</h1>
+  <p class="lead">
+    {de ? 'Schreib mir auf Deutsch oder Englisch. Meinen Lebenslauf schicke ich dir auf Anfrage.' : 'You can reach me in English or German. I’m happy to send my CV on request.'}
+  </p>
+  <div class="address">
+    <a href={email}>{person.email}</a>
+    <button hidden type="button" class="copy" data-copy={person.email} data-done={de ? 'Kopiert' : 'Copied'} data-error={de ? 'Bitte Adresse markieren und kopieren.' : 'Select and copy the address above.'}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="1"/><path d="M5 16H3V3h12v2"/></svg>
+      {de ? 'Kopieren' : 'Copy'}
+    </button>
+    <span role="status" id="copy-result"></span>
+  </div>
+  <div class="actions">
+    <a class="action" href={person.linkedin}>LinkedIn <Arrow/></a>
+    <a class="action" href={email + '?subject=' + encodeURIComponent(subject)}>{de ? 'Lebenslauf anfragen' : 'Request CV'} <Arrow/></a>
+  </div>
+</section>

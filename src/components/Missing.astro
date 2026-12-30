@@ -1,0 +1,18 @@
+---
+import Shell from './Shell.astro';
+import Arrow from './Arrow.astro';
+import { getPerson, labels, routes, type Language } from '../portfolio';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const title = lang === 'en' ? 'Page not found' : 'Seite nicht gefunden';
+const person = await getPerson();
+---
+<Shell {lang} {person} {title} description={title}>
+  <section class="inside missing">
+    <h1>{title}</h1>
+    <p class="lead">{lang === 'en' ? 'The address may have changed. Try the homepage or browse my work.' : 'Die Adresse hat sich vielleicht geändert. Hier geht es zur Startseite und zu meinen Projekten.'}</p>
+    <div class="actions">
+      {(['home', 'projects'] as const).map(key => <a class="action" href={routes[key][lang]}>{labels[lang][key]} <Arrow/></a>)}
+    </div>
+  </section>
+</Shell>

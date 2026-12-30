@@ -18,3 +18,14 @@ node_modules/
 
 # misc
 .DS_Store
+
+# Static portfolio
+/dist/
+/.astro/
+/.impeccable/
+/output/
+/test-results/
+/playwright-report/
+/worker-configuration.d.ts
+.env.*
+.dev.vars.*

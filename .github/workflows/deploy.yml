@@ -1,26 +1,68 @@
-name: deploy
+name: Portfolio
 
 on:
   push:
+    branches: [main, 'preview/**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+  WRANGLER_HIDE_BANNER: 'true'
+
 jobs:
-  deploy:
+  portfolio:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Add wasm target
-        run: rustup target add wasm32-unknown-unknown
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-
-      - name: Install worker-build
-        run: cargo install worker-build --locked
-
-      - name: Deploy to Cloudflare
-        uses: cloudflare/wrangler-action@v3
+      - uses: actions/checkout@v6
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm test
+      - run: npm run deploy:check
+
+      # Only trusted pushes to preview/* can create public previews.
+      # Pull requests run the checks above without any Cloudflare credentials.
+      - name: Publish branch preview
+        if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/heads/preview/')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then unset CLOUDFLARE_ACCOUNT_ID; fi
+          name="${GITHUB_REF_NAME#preview/}"
+          [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || exit 1
+          sed -i '1a\  X-Robots-Tag: noindex, nofollow' dist/_headers
+          result="$(npx wrangler preview --name "$name" --ignore-base-config --json)"
+          url="$(jq -er '.preview.urls[0]' <<< "$result")"
+          echo "Preview: $url"
+          echo "[Open the portfolio preview]($url)" >> "$GITHUB_STEP_SUMMARY"
+          curl --retry 5 --retry-all-errors --fail --silent --show-error --location "${url%/}/" | grep -q 'Dejan Schult'
+          curl --retry 3 --fail --silent --show-error --location "${url%/}/de/kontakt/" | grep -q 'contact@lunaric.dev'
+
+      - name: Release reviewed main branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then unset CLOUDFLARE_ACCOUNT_ID; fi
+          npx wrangler deploy
