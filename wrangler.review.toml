@@ -1,8 +1,11 @@
-# Shared review site. No custom domains or bindings.
+# Shared review site. Only the review hostname, no runtime bindings.
 name = "lunaric-review"
 compatibility_date = "2026-06-18"
-workers_dev = true
+workers_dev = false
 preview_urls = false
+routes = [
+  { pattern = "preview.lunaric.dev", custom_domain = true },
+]
 
 [assets]
 directory = "./dist"

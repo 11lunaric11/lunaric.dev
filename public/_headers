@@ -6,3 +6,6 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+https://preview.lunaric.dev/*
+  X-Robots-Tag: noindex, nofollow

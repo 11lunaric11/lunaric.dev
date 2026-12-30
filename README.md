@@ -30,12 +30,14 @@ Use public material only. Review profile dates, statuses, source links and publi
 
 ## Review and release
 
-1. Push a trusted `preview/<name>` branch. The workflow verifies the site and publishes it to a shared `lunaric-review` Worker. The latest successful review deployment replaces the previous preview. Its public link is in the Actions summary. The review Worker has no custom domains or database bindings. Open a pull request for review. Pull request checks run without Cloudflare credentials.
+1. Push a trusted `preview/<name>` branch. The workflow verifies the site and publishes it to the shared [review site](https://preview.lunaric.dev/) on the separate `lunaric-review` Worker. The latest successful preview replaces the previous one. The review site is public, asks crawlers to skip it and has no production routes or database bindings. Open a pull request for review. Pull request checks run without Cloudflare credentials.
 2. Follow the preview link. Review both languages on desktop and phone, including the portrait, project and research pages, verification links and CV request. Keep the existing site live through review.
 3. After approval, merge to `main`. Its workflow builds and tests the merged revision before releasing to the `lunaric-dev` Worker on [lunaric.dev](https://lunaric.dev/) and [www.lunaric.dev](https://www.lunaric.dev/). Check both domains, alternate routes and 404s. The workflow never deletes the old D1 database.
 4. For a bad release, use the Worker’s [version history](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) to restore the prior working version and correct the branch before the next release.
 
 GitHub Actions uses `CLOUDFLARE_API_TOKEN` and can use `CLOUDFLARE_ACCOUNT_ID` for explicit account selection. Keep credentials in GitHub Actions secrets. Authenticated maintainers can run `npm run preview:branch` after building to publish to the shared review site. Keep the static asset settings in `wrangler.review.toml` in sync with `wrangler.toml`. Run `node scripts/check-live.mjs` to recheck the two live domains.
+
+The post-deployment check reports a warning in the Actions summary if GitHub receives HTTP 403. In that case the live check is incomplete. Run `node scripts/check-live.mjs` locally for production or add `--review` for the preview. Outside Actions, the check fails on any non-200 response.
 
 The public security contact is in `public/.well-known/security.txt`. Renew its expiry before 18 June 2027 and keep the address in sync with `src/content/person.md`.
 
