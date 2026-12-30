@@ -80,6 +80,13 @@ test('contact offers email, LinkedIn and a localized CV request', async ({ page,
   }
 });
 
+test('security contact resolves to the current address', async ({ request }) => {
+  const res = await request.get('/security.txt');
+  expect(res.status()).toBe(200);
+  expect(new URL(res.url()).pathname).toBe('/.well-known/security.txt');
+  expect(await res.text()).toContain('Contact: mailto:contact@lunaric.dev');
+});
+
 test('unknown paths respond with a localized 404 and a way home', async ({ page }) => {
   for (const root of ['/', '/de/']) {
     const response = await page.goto(root + 'nowhere/missing');

@@ -1,8 +1,9 @@
 name = "lunaric-dev"
 compatibility_date = "2026-06-18"
 
-# Astro supplies every page. Previews inherit the assets, never a production database.
-previews = {}
+# Production uses only the existing custom domains.
+workers_dev = false
+preview_urls = false
 routes = [
   { pattern = "lunaric.dev", custom_domain = true },
   { pattern = "www.lunaric.dev", custom_domain = true },

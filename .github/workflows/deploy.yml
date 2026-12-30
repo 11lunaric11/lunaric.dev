@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: portfolio-${{ github.workflow }}-${{ github.ref }}
+  group: portfolio-${{ github.workflow }}-${{ startsWith(github.ref, 'refs/heads/preview/') && 'review' || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
@@ -48,12 +48,10 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then unset CLOUDFLARE_ACCOUNT_ID; fi
-          name="${GITHUB_REF_NAME#preview/}"
-          [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || exit 1
           sed -i '1a\  X-Robots-Tag: noindex, nofollow' dist/_headers
           export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/preview.ndjson"
-          npm run preview:branch -- --name "$name"
-          url="$(jq -er 'select(.type == "preview") | .preview_urls[0] // .deployment_urls[0]' "$WRANGLER_OUTPUT_FILE_PATH")"
+          npm run preview:branch
+          url="$(jq -er 'select(.type == "deploy" and .worker_name == "lunaric-review") | .targets[0]' "$WRANGLER_OUTPUT_FILE_PATH")"
           echo "Preview: $url"
           echo "[Open the portfolio preview]($url)" >> "$GITHUB_STEP_SUMMARY"
           for path in / /contact/ /de/kontakt/; do
@@ -70,3 +68,8 @@ jobs:
         run: |
           if [[ -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then unset CLOUDFLARE_ACCOUNT_ID; fi
           npx wrangler deploy
+
+      - name: Verify the two live domains
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          node scripts/check-live.mjs

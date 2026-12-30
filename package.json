@@ -12,7 +12,7 @@
     "check": "astro check",
     "preview": "wrangler dev --local",
     "test": "playwright test",
-    "preview:branch": "wrangler preview --config wrangler.review.toml --ignore-base-config",
+    "preview:branch": "wrangler deploy --config wrangler.review.toml",
     "deploy:check": "wrangler deploy --dry-run && wrangler deploy --dry-run --config wrangler.review.toml"
   },
   "dependencies": {
