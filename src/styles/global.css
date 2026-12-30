@@ -191,8 +191,9 @@ footer a { display: inline-block; padding-block: .4rem; }
   transition: border-color .2s ease-out;
 }
 .features > a:is(:hover,:focus-visible), .story-row:is(:hover,:focus-visible) { border-color: white; }
-.features .muted, .story-row .muted { display: block; margin-bottom: .45rem; }
-.feature-title, .story-row h2, .profile-link span {
+.features .muted { display: block; margin-bottom: .45rem; }
+.story-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; }
+.feature-title, .story-row h2, .profile-link span, .advisory-link h3 {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
@@ -241,6 +242,10 @@ footer a { display: inline-block; padding-block: .4rem; }
 .profile-link { display: block; border-top: 1px solid var(--rule); padding: 1.1rem 0; }
 .profile-link span { font-size: 1.1rem; font-weight: 500; }
 .profile-link small, .credential small { margin-top: .25rem; display: block; }
+.confidential { margin-top: clamp(2.2rem, 4vw, 4.2rem); }
+.confidential li { border-top: 1px solid var(--rule); padding: 1rem 0; }
+.confidential h3 { font: 500 1.1rem/1.45 Inter, Arial, sans-serif; letter-spacing: -.015em; }
+.confidential small { display: block; margin-top: .25rem; }
 .credential .number { display: inline-block; }
 .credentials section { margin-top: clamp(2.4rem, 4.5vw, 4.5rem); }
 .credentials h2 { margin-bottom: 1.35rem; font-family: inherit; font-size: 1.1rem; font-weight: 480; letter-spacing: -.02em; }
@@ -294,6 +299,13 @@ a.credential:hover { border-color: var(--paper); }
 .facts { display: flex; gap: 1rem 3.4rem; flex-wrap: wrap; margin: 2rem 0; }
 .facts dt { color: var(--muted); font-size: .94rem; }
 .facts dd { font: 400 1.5rem/1.3 var(--display); margin-top: .35rem; }
+.advisories { margin-top: 3rem; }
+.advisories ol { margin-top: 1.35rem; }
+.advisory-link { display: block; border-top: 1px solid var(--rule); padding: 1.3rem 0 1.75rem; }
+.advisory-link:is(:hover, :focus-visible) { border-color: var(--paper); }
+.advisory-link h3 { margin: .55rem 0; }
+.advisory-link p { font-size: 1rem; }
+.advisory-id { display: inline-block; font-size: .88rem; margin-top: .85rem; text-decoration: underline; }
 
 @media (min-width: 100rem) {
   .portrait { mask-image: linear-gradient(to right, transparent 1%, black 29% 78%, transparent 91%); }

@@ -15,7 +15,10 @@ const heading = research ? (de ? 'Sicherheitsforschung' : 'Security research') :
     <section aria-label={de ? 'Auswahl' : 'Selected work'}>
       {items.map(story => (
         <a class="story-row" href={story.links[lang]}>
-          <span class="muted">{summary(story, lang)}</span>
+          <div class="story-meta muted">
+            <span>{summary(story, lang)}</span>
+            {research && <time datetime={story.date}>{dateLabel(story.date, lang)}</time>}
+          </div>
           <h2>{story.copy[lang].data.title}<Arrow/></h2>
           <p>{story.copy[lang].data.lead}</p>
         </a>
@@ -29,22 +32,38 @@ const heading = research ? (de ? 'Sicherheitsforschung' : 'Security research') :
       )}
     </section>
     {research ? (
-      <section class="profiles">
-        <h2>{de ? 'Öffentliche Profile' : 'Public profiles'}</h2>
-        <p>{de ? 'Stand' : 'As of'} <time datetime={stats.updated}>{dateLabel(stats.updated, lang)}</time></p>
-        <a href={person.yeswehack} class="profile-link">
-          <span>YesWeHack <Arrow/></span>
-          <small>{stats.reports} {de ? 'Meldungen' : 'reports'} · {stats.points} {de ? 'Punkte' : 'points'}</small>
-        </a>
-        <a href={person.hackerone} class="profile-link">
-          <span>HackerOne <Arrow/></span>
-          <small>{stats.vulnerabilities} {de ? 'Schwachstellen' : 'vulnerabilities found'} · {stats.thanks} {de ? 'Danksagungen' : 'thanks received'}</small>
-        </a>
-        <a href={stats.dojo} class="profile-link">
-          <span>YesWeHack Dojo <Arrow/></span>
-          <small>Level {stats.dojoLevel} · {de ? 'Übungsaufgaben' : 'Training challenges'}</small>
-        </a>
-      </section>
+      <div class="research-aside">
+        <section class="profiles">
+          <h2>{de ? 'Öffentliche Profile' : 'Public profiles'}</h2>
+          <p>{de ? 'Stand' : 'As of'} <time datetime={stats.updated}>{dateLabel(stats.updated, lang)}</time></p>
+          <a href={person.yeswehack} class="profile-link">
+            <span>YesWeHack <Arrow/></span>
+            <small>{stats.reports} {de ? 'Meldungen' : 'reports'} · {stats.points} {de ? 'Punkte' : 'points'}</small>
+          </a>
+          <a href={person.hackerone} class="profile-link">
+            <span>HackerOne <Arrow/></span>
+            <small>{stats.vulnerabilities} {de ? 'Schwachstellen' : 'vulnerabilities found'} · {stats.thanks} {de ? 'Danksagungen' : 'thanks received'}</small>
+          </a>
+          <a href={stats.dojo} class="profile-link">
+            <span>YesWeHack Dojo <Arrow/></span>
+            <small>Level {stats.dojoLevel} · {de ? 'Übungsaufgaben' : 'Training challenges'}</small>
+          </a>
+        </section>
+        {stats.privateReports && (
+          <section class="profiles confidential">
+            <h2>{de ? 'Vertrauliche Meldungen' : 'Private reports'}</h2>
+            <p>{stats.privateReports.caption[lang]}</p>
+            <ul>
+              {stats.privateReports.resolved.map(report => (
+                <li>
+                  <h3>{report.title[lang]}</h3>
+                  <small>{de ? 'Kritisch' : 'Critical'} ({report.score.toLocaleString(lang)}) · {de ? 'Behoben' : 'Resolved'}</small>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     ) : (
       <section class="profiles">
         <h2>{de ? 'Auf GitHub' : 'On GitHub'}</h2>

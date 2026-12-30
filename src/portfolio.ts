@@ -21,7 +21,8 @@ export const labels = {
     email: 'Email me', menu: 'Menu', close: 'Close', skip: 'Skip to content', navigation: 'Main navigation',
     all: 'All', next: 'Next', profile: 'Profile', studies: 'In progress', earned: 'Earned',
     projectStatus: { open: 'Open pull request', merged: 'Merged pull request', closed: 'Closed pull request' },
-    status: { open: 'Open', merged: 'Merged', closed: 'Closed', resolved: 'Resolved', accepted: 'Accepted' },
+    status: { open: 'Open', merged: 'Merged', closed: 'Closed', resolved: 'Resolved', accepted: 'Accepted', published: 'Published' },
+    rating: { low: 'Low', medium: 'Medium', high: 'High', critical: 'Critical' },
   },
   de: {
     home: 'Startseite', about: 'Über mich', research: 'Sicherheitsforschung', projects: 'Projekte',
@@ -29,7 +30,8 @@ export const labels = {
     email: 'E-Mail schreiben', menu: 'Menü', close: 'Schließen', skip: 'Zum Inhalt', navigation: 'Hauptnavigation',
     all: 'Alle', next: 'Weiter', profile: 'Profil', studies: 'In Vorbereitung', earned: 'Erworben',
     projectStatus: { open: 'Offener Pull Request', merged: 'Integrierter Pull Request', closed: 'Geschlossener Pull Request' },
-    status: { open: 'Offen', merged: 'Integriert', closed: 'Geschlossen', resolved: 'Behoben', accepted: 'Angenommen' },
+    status: { open: 'Offen', merged: 'Integriert', closed: 'Geschlossen', resolved: 'Behoben', accepted: 'Angenommen', published: 'Veröffentlicht' },
+    rating: { low: 'Niedrig', medium: 'Mittel', high: 'Hoch', critical: 'Kritisch' },
   },
 };
 

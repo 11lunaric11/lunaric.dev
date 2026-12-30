@@ -2,7 +2,35 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const sections = ['/', '/about/', '/research/', '/projects/', '/certifications/', '/contact/',
-  '/projects/patchmon/', '/research/group-permissions/'];
+  '/projects/patchmon/', '/research/group-permissions/', '/research/prest/',
+  '/research/verda-python-sdk/', '/research/nettle-rs/'];
+
+test('research separates public sources from anonymous report summaries', async ({ page }) => {
+  const ids = ['GHSA-h25q-9rmj-646h', 'GHSA-r27p-x99g-f6w8', 'GHSA-5j54-fcf8-r3ph', 'GHSA-c469-hr2j-9pf8'];
+  for (const root of ['/research/', '/de/sicherheitsforschung/']) {
+    await page.goto(root);
+    const summaries = page.locator('.confidential');
+    await expect(summaries.locator('li')).toHaveCount(2);
+    await expect(summaries.locator('a, img, [data-report]')).toHaveCount(0);
+    const score = root.startsWith('/de/') ? 'Kritisch (9,9) · Behoben' : 'Critical (9.9) · Resolved';
+    await expect(summaries.locator('small')).toHaveText([score, score]);
+    for (const slug of ['prest', 'verda-python-sdk', 'nettle-rs']) {
+      await expect(page.locator('a.story-row[href="' + root + slug + '/"]')).toHaveCount(1);
+    }
+    await page.locator('a.story-row[href$="/prest/"]').click();
+    await expect(page.locator('.advisory-id')).toHaveText(ids);
+    const links = await page.locator('.advisory-link').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')));
+    expect(links).toEqual(ids.map(id => 'https://github.com/prest/prest/security/advisories/' + id));
+    await page.goto(root + 'verda-python-sdk/');
+    await expect(page.locator('.facts')).toContainText(root.startsWith('/de/') ? 'Mittel (4,2)' : 'Medium (4.2)');
+    await expect(page.locator('article .action')).toHaveAttribute('href', 'https://github.com/verda-cloud/sdk-python/pull/96');
+    await expect(page.locator('article a[href$="/releases/tag/v1.24.1"]')).toHaveCount(1);
+    await page.goto(root + 'nettle-rs/');
+    await expect(page.locator('.facts')).toContainText(root.startsWith('/de/') ? 'Niedrig (3,7)' : 'Low (3.7)');
+    await expect(page.locator('article .action')).toHaveAttribute('href',
+      'https://gitlab.com/sequoia-pgp/nettle-rs/-/commit/6e899e2967760ff27c980d010d7fd21015bf490f');
+  }
+});
 
 test('a recruiter can follow both examples and switch language in place', async ({ page }) => {
   await page.goto('/');

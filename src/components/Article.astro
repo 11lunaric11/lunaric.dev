@@ -26,7 +26,7 @@ const money = new Intl.NumberFormat(de ? 'de-DE' : 'en-IE', { style: 'currency',
     </div>
     {!project && (
       <dl class="facts">
-        <div><dt>{de ? 'Datum' : 'Date'}</dt><dd><time datetime={story.date}>{dateLabel(story.date, lang)}</time></dd></div>
+        <div><dt>{story.dateCaption?.[lang] ?? (de ? 'Datum' : 'Date')}</dt><dd><time datetime={story.date}>{dateLabel(story.date, lang)}</time></dd></div>
         {story.severity && <div><dt>{de ? 'Einstufung' : 'Rating'}</dt><dd>{story.severity[lang]}</dd></div>}
         {story.rewardEUR && <div><dt>{de ? 'Prämie' : 'Bounty'}</dt><dd>{money.format(story.rewardEUR)}</dd></div>}
       </dl>
@@ -34,6 +34,26 @@ const money = new Intl.NumberFormat(de ? 'de-DE' : 'en-IE', { style: 'currency',
     <div class="story-copy">
       <Content/>
     </div>
+    {story.advisories && (
+      <section class="advisories" aria-labelledby="advisories">
+        <h2 id="advisories">{de ? 'Sicherheitshinweise' : 'Security advisories'}</h2>
+        <ol>
+          {story.advisories.map(item => (
+            <li id={item.id}>
+              <a class="advisory-link" href={story.source + '/advisories/' + item.id}>
+                <span class="muted">
+                  <time datetime={item.date}>{dateLabel(item.date, lang)}</time>
+                  {' · '}{t.rating[item.severity]}{' · '}{de ? 'Behoben in' : 'Fixed in'} {item.fixed}
+                </span>
+                <h3>{item.title[lang]} <Arrow/></h3>
+                <p>{item.detail[lang]}</p>
+                <span class="advisory-id muted">{item.id}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
   </div>
   {story.figure === 'package' && (
     <figure>

@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 const text = z.string().trim().min(1);
 const url = z.url({ protocol: /^https$/ });
 const date = z.iso.date();
-const localized = z.object({ en: text, de: text });
+const localized = z.object({ en: text, de: text }).strict();
 const source = { issuer: text, name: text, code: text };
 const credentials = defineCollection({
   loader: glob({ base: './src/content/credentials', pattern: '*.md' }),
@@ -24,6 +24,12 @@ const person = defineCollection({
       updated: date, reports: z.int().positive(), points: z.int().nonnegative(),
       vulnerabilities: z.int().nonnegative(), thanks: z.int().nonnegative(),
       dojo: url, dojoLevel: z.int().positive(),
+      privateReports: z.object({
+        caption: localized,
+        resolved: z.array(z.object({
+          title: localized, score: z.number().min(9).max(10),
+        }).strict()).min(1),
+      }).strict().optional(),
     }),
   }),
 });
@@ -42,9 +48,15 @@ const stories = defineCollection({
   schema: z.object({
     category: z.enum(['research', 'projects']), subject: text,
     slug: z.object({ en: text, de: text }), featured: z.boolean().default(false),
-    date, status: z.enum(['open', 'merged', 'closed', 'resolved', 'accepted']),
+    date, dateCaption: localized.optional(),
+    status: z.enum(['open', 'merged', 'closed', 'resolved', 'accepted', 'published']),
     source: url, sourceLabel: localized, severity: localized.optional(),
     rewardEUR: z.int().positive().optional(), figure: z.literal('package').optional(),
+    advisories: z.array(z.object({
+      id: z.string().regex(/^GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/),
+      date, severity: z.enum(['low', 'medium', 'high', 'critical']),
+      fixed: text, title: localized, detail: localized,
+    }).strict()).min(1).optional(),
   }),
 });
 

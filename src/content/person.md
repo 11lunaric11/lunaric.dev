@@ -15,4 +15,11 @@ research:
   thanks: 7
   dojo: https://yeswehack.com/hunters/lunaric#achievement-badges
   dojoLevel: 2
+  privateReports:
+    caption: { en: HackerOne · May 2026, de: HackerOne · Mai 2026 }
+    resolved:
+      - title: { en: Missing authentication, de: Fehlende Authentifizierung }
+        score: 9.9
+      - title: { en: Missing record ownership check, de: Fehlende Rechteprüfung für einzelne Datensätze }
+        score: 9.9
 ---
