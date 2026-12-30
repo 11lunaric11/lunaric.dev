@@ -52,12 +52,15 @@ jobs:
           [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || exit 1
           sed -i '1a\  X-Robots-Tag: noindex, nofollow' dist/_headers
           export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/preview.ndjson"
-          npx wrangler preview --name "$name" --ignore-base-config
+          npm run preview:branch -- --name "$name"
           url="$(jq -er 'select(.type == "preview") | .preview_urls[0] // .deployment_urls[0]' "$WRANGLER_OUTPUT_FILE_PATH")"
           echo "Preview: $url"
           echo "[Open the portfolio preview]($url)" >> "$GITHUB_STEP_SUMMARY"
-          curl --retry 5 --retry-all-errors --fail --silent --show-error --location "${url%/}/" | grep -q 'Dejan Schult'
-          curl --retry 3 --fail --silent --show-error --location "${url%/}/de/kontakt/" | grep -q 'contact@lunaric.dev'
+          for path in / /contact/ /de/kontakt/; do
+            curl --retry 5 --retry-all-errors --fail --silent --show-error --location "${url%/}$path" -o "$RUNNER_TEMP/check.html"
+            grep -qF 'Dejan Schult' "$RUNNER_TEMP/check.html"
+            grep -qF 'mailto:contact@lunaric.dev' "$RUNNER_TEMP/check.html"
+          done
 
       - name: Release reviewed main branch
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

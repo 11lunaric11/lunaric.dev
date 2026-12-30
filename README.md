@@ -30,12 +30,12 @@ Use public material only. Review profile dates, statuses, source links and publi
 
 ## Review and release
 
-1. Open a pull request from a trusted `preview/<name>` branch. Use lowercase letters, digits and hyphens for the name. The push workflow verifies the site and publishes a [Workers Preview](https://developers.cloudflare.com/workers/previews/) under the same name. The link in the Actions summary is public. The preview has no production database binding. Pull request checks run without Cloudflare credentials.
+1. Push a trusted `preview/<name>` branch. Use lowercase letters, digits and hyphens for the name. The workflow verifies the site and publishes a [Workers Preview](https://developers.cloudflare.com/workers/previews/) under that name on the separate `lunaric-review` Worker. Its public link is in the Actions summary. The review Worker has no custom domains or database bindings. Open a pull request for review. Pull request checks run without Cloudflare credentials.
 2. Follow the preview link. Review both languages on desktop and phone, including the portrait, project and research pages, verification links and CV request. Keep the existing site live through review.
 3. After approval, merge to `main`. Its workflow builds and tests the merged revision before releasing to the `lunaric-dev` Worker on [lunaric.dev](https://lunaric.dev/) and [www.lunaric.dev](https://www.lunaric.dev/). Check both domains, alternate routes and 404s. The workflow never deletes the old D1 database.
 4. For a bad release, use the Worker’s [version history](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/) to restore the prior working version and correct the branch before the next release.
 
-The existing repository uses Wrangler. GitHub Actions uses `CLOUDFLARE_API_TOKEN` and can use `CLOUDFLARE_ACCOUNT_ID` for explicit account selection. Keep credentials in GitHub Actions secrets. For local publishing, authenticated maintainers can run `npm run preview:branch -- --name <name> --ignore-base-config` after building. The command creates a public preview.
+The existing repository uses Wrangler. GitHub Actions uses `CLOUDFLARE_API_TOKEN` and can use `CLOUDFLARE_ACCOUNT_ID` for explicit account selection. Keep credentials in GitHub Actions secrets. For local publishing, authenticated maintainers can run `npm run preview:branch -- --name <name>` after building. The command creates a public preview using `wrangler.review.toml`. Keep its static asset settings in sync with `wrangler.toml`.
 
 ## Assets
 

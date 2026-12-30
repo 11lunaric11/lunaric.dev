@@ -12,8 +12,8 @@
     "check": "astro check",
     "preview": "wrangler dev --local",
     "test": "playwright test",
-    "preview:branch": "wrangler preview",
-    "deploy:check": "wrangler deploy --dry-run"
+    "preview:branch": "wrangler preview --config wrangler.review.toml --ignore-base-config",
+    "deploy:check": "wrangler deploy --dry-run && wrangler deploy --dry-run --config wrangler.review.toml"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",

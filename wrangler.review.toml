@@ -1,0 +1,11 @@
+# This Worker owns public branch previews only. No custom domains or bindings.
+name = "lunaric-review"
+compatibility_date = "2026-06-18"
+workers_dev = false
+preview_urls = true
+previews = {}
+
+[assets]
+directory = "./dist"
+html_handling = "force-trailing-slash"
+not_found_handling = "404-page"
